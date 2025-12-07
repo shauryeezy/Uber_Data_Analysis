@@ -1,0 +1,46 @@
+name: Uber Data Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-and-process:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Prepare Data (Clean & Transform)
+        run: |
+          python prepare_uber_data.py
+
+      - name: Generate Visualizations
+        run: |
+          python visualize_uber_data.py
+
+      - name: Upload Cleaned Data Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: uber-cleaned-data
+          path: uber_cleaned_data.csv
+
+      - name: Upload Plots Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: uber-analysis-plots
+          path: plots/
